@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@theme {
+  /* Neo-Brutalist Design Tokens - These generate Tailwind utilities */
+  --color-canvas: #fdf1d6;
+  --color-primary: #00875a;
+  --color-secondary: #e05d36;
+  --color-ink: #000000;
+
+  --border-width: 3px;
+  --shadow-offset: 4px;
+  --border-radius: 0;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+
+  /* Legacy variables for compatibility */
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --font-sans: var(--font-body);
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ─── Simple Tailwind Utilities (no pseudo-classes, no complex selectors) ─── */
+
+@utility brutalist-border {
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--border-radius);
+}
+
+@utility brutalist-shadow {
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+}
+
+@utility brutalist-press {
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+/* Brutalist Button */
+@utility brutalist-button {
+  height: 48px;
+  min-width: 120px;
+  padding: 0 var(--space-lg);
+  border: var(--border-width) solid var(--color-ink);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+  background-color: var(--color-primary);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+  border-radius: 0;
+}
+
+@utility brutalist-button-destructive {
+  background-color: var(--color-secondary);
+}
+
+@utility brutalist-button-ghost {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+@utility brutalist-button-outline {
+  background-color: transparent;
+  color: var(--color-ink);
+}
+
+/* Neo-Brutalist Card */
+@utility brutalist-card {
+  background-color: var(--color-canvas);
+  border: var(--border-width) solid var(--color-ink);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+  border-radius: 0;
+  padding: var(--space-lg);
+}
+
+/* Neo-Brutalist Input */
+@utility brutalist-input {
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-ink);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  border-radius: 0;
+  transition: box-shadow 100ms ease;
+}
+
+/* Neo-Brutalist Badge */
+@utility brutalist-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--color-ink);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 0;
+}
+
+@utility brutalist-badge-primary {
+  background-color: var(--color-primary);
+  color: var(--color-ink);
+}
+
+@utility brutalist-badge-destructive {
+  background-color: var(--color-secondary);
+  color: var(--color-ink);
+}
+
+@utility brutalist-badge-ink {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* ─── Tailwind border shorthand helpers ─────────────────────── */
+
+@utility border-3 {
+  border-width: 3px;
+}
+
+@utility border-t-3 {
+  border-top-width: 3px;
+}
+
+@utility border-b-3 {
+  border-bottom-width: 3px;
+}
+
+@utility border-l-3 {
+  border-left-width: 3px;
+}
+
+@utility border-r-3 {
+  border-right-width: 3px;
+}
+
+/* ─── Complex selectors & pseudo-classes (in @layer components) ─── */
+
+@layer components {
+  /* Divide utility for sidebar */
+  .divide-y-3 > * + * {
+    border-top-width: 3px;
+    border-color: var(--color-ink);
+  }
+
+  /* Brutalist press active state */
+  .brutalist-press:active,
+  .brutalist-button:active {
+    transform: translate(var(--shadow-offset), var(--shadow-offset));
+    box-shadow: none;
+  }
+
+  /* Brutalist button disabled state */
+  .brutalist-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+  }
+
+  /* Focus ring */
+  .focus-ring-3:focus {
+    --tw-ring-width: 3px;
+    box-shadow: 0 0 0 3px var(--tw-ring-color);
+  }
+
+  /* Brutalist input focus */
+  .brutalist-input:focus {
+    outline: none;
+    --tw-ring-width: 3px;
+    box-shadow: 0 0 0 3px var(--color-primary), var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+  }
+
+  /* Brutalist spinner */
+  .brutalist-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--color-ink);
+    border-top-color: transparent;
+    border-radius: 0;
+    animation: brutalist-spin 0.6s linear infinite;
+  }
+
+  @keyframes brutalist-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+}
+
+/* ─── Custom scrollbar ───────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}
