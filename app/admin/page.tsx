@@ -1,4 +1,6 @@
 ﻿import { createServiceRoleClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import Link from "next/link";
 import {
   Users,
   CreditCard,
@@ -7,32 +9,51 @@ import {
   Crown,
   TrendingUp,
 } from "lucide-react";
-import Link from "next/link";
+
+export const dynamic = "force-dynamic";
+
+const getDashboardStats = unstable_cache(
+  async () => {
+    const supabase = await createServiceRoleClient();
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split("T")[0];
+
+    const [usersCount, activeSubscriptions, totalUsageRows, adminCount] =
+      await Promise.all([
+        supabase.from("profiles").select("id", { count: "exact", head: true }),
+        supabase
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .neq("stripe_subscription_id", null)
+          .eq("subscription_status", "active"),
+        supabase
+          .from("ai_usage")
+          .select("used")
+          .gte("usage_date", thirtyDaysAgoStr)
+          .limit(1000),
+        supabase
+          .from("profiles")
+          .select("id", { count: "exact", head: true })
+          .eq("is_admin", true),
+      ]);
+
+    const totalAiUsage = totalUsageRows.data
+      ? totalUsageRows.data.reduce(
+          (sum, item: { used: number }) => sum + item.used,
+          0
+        )
+      : 0;
+
+    return { usersCount, activeSubscriptions, totalAiUsage, adminCount };
+  },
+  ["dashboard-stats"],
+  { revalidate: 60 }
+);
 
 export default async function AdminDashboard() {
-  const supabase = await createServiceRoleClient();
-
-  const [usersCount, activeSubscriptions, totalUsageRows, adminCount] =
-    await Promise.all([
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase
-        .from("profiles")
-        .select("id", { count: "exact", head: true })
-        .neq("stripe_subscription_id", null)
-        .eq("subscription_status", "active"),
-      supabase.from("ai_usage").select("used"),
-      supabase
-        .from("profiles")
-        .select("id", { count: "exact", head: true })
-        .eq("is_admin", true),
-    ]);
-
-  const totalAiUsage = totalUsageRows.data
-    ? totalUsageRows.data.reduce(
-        (sum, item: { used: number }) => sum + item.used,
-        0
-      )
-    : 0;
+  const { usersCount, activeSubscriptions, totalAiUsage, adminCount } =
+    await getDashboardStats();
 
   const stats = [
     {
@@ -92,7 +113,7 @@ export default async function AdminDashboard() {
         <h1 className="text-4xl font-black font-display uppercase tracking-tight text-ink">
           DASHBOARD
         </h1>
-        <p className="mt-1 text-sm font-body font-medium text-ink/80">
+        <p className="mt-1 text-sm font-body font-medium text-ink">
           Overview of your Atelier platform
         </p>
       </div>
@@ -141,7 +162,7 @@ export default async function AdminDashboard() {
                 <Link
                   key={action.label}
                   href={action.href}
-                  className="flex items-center justify-between px-6 py-4 hover:bg-primary/10 hover:-translate-y-[2px] transition-transform duration-100"
+                  className="brutalist-press flex items-center justify-between px-6 py-4"
                 >
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 border-3 border-ink bg-canvas flex items-center justify-center shrink-0">
@@ -151,9 +172,9 @@ export default async function AdminDashboard() {
                       <p className="font-display font-bold text-sm uppercase tracking-wide text-ink">
                         {action.label}
                       </p>
-                      <p className="text-xs font-body text-ink/70 mt-0.5">
-                        {action.description}
-                      </p>
+                       <p className="text-xs font-body text-ink mt-0.5">
+                         {action.description}
+                       </p>
                     </div>
                   </div>
                   <ArrowRight className="w-5 h-5 text-ink" />
@@ -179,7 +200,7 @@ export default async function AdminDashboard() {
             ].map(({ label, value }) => (
               <div
                 key={label}
-                className="flex items-center justify-between py-2 border-b-2 border-dashed border-ink/30 last:border-0"
+                className="flex items-center justify-between py-2 border-b-2 border-dashed border-ink last:border-0"
               >
                 <span className="text-sm font-bold font-display text-ink">{label}</span>
                 <span className="font-display font-bold text-ink">{value}</span>

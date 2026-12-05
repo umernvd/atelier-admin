@@ -37,23 +37,23 @@ export const BrutalistInput = forwardRef<HTMLInputElement, BrutalistInputProps>(
           </label>
         )}
         <div className="relative">
-          {icon && (
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink/50">
-              {icon}
-            </div>
-          )}
+           {icon && (
+             <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink">
+               {icon}
+             </div>
+           )}
           <input
             ref={ref}
             id={inputId}
             disabled={disabled}
             required={required}
-            className={`
-              brutalist-input
-              ${icon ? "pl-12" : ""}
-              ${error ? "border-secondary bg-secondary/5" : ""}
-              ${disabled ? "opacity-60 cursor-not-allowed" : ""}
-              ${className}
-            `}
+             className={`
+               brutalist-input
+               ${icon ? "pl-12" : ""}
+               ${error ? "border-secondary bg-secondary" : ""}
+               ${disabled ? "opacity-60 cursor-not-allowed" : ""}
+               ${className}
+             `}
             aria-invalid={error ? "true" : "false"}
             aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
             {...props}
@@ -64,11 +64,11 @@ export const BrutalistInput = forwardRef<HTMLInputElement, BrutalistInputProps>(
             {error}
           </p>
         )}
-        {helperText && !error && (
-          <p id={`${inputId}-helper`} className="text-sm font-body text-ink/50">
-            {helperText}
-          </p>
-        )}
+         {helperText && !error && (
+           <p id={`${inputId}-helper`} className="text-sm font-body text-ink">
+             {helperText}
+           </p>
+         )}
       </div>
     );
   },

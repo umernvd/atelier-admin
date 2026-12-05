@@ -5,6 +5,8 @@ import { z } from "zod";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth.server";
 import { createAuditLog } from "@/lib/audit-log";
+import { adminActionRateLimiter, getAdminActionIdentifier } from "@/lib/rate-limit";
+import type { Database } from "@/lib/database.types";
 
 const DEFAULT_GLOBAL_DAILY_TAG_LIMIT = 1000;
 const GLOBAL_TAG_LIMIT_KEY = "global_daily_tag_limit";
@@ -33,24 +35,39 @@ export interface UsageDashboardData {
   topTagUsers: TopTagUser[];
 }
 
+type SubscriptionPlanUpdate = Database["public"]["Tables"]["subscription_plans"]["Update"];
+type AppSettingsInsert = Database["public"]["Tables"]["app_settings"]["Insert"];
+
 const updatePlanLimitsSchema = z.object({
   plan: z.enum(["free", "pro"]),
   daily_ai_limit: z.coerce
     .number()
     .int("Daily AI limit must be a whole number")
-    .min(1, "Daily AI limit must be at least 1"),
+    .min(1, "Daily AI limit must be at least 1")
+    .refine((val) => Number.isInteger(Number(val)), "Must be a valid integer"),
   daily_tag_limit: z.coerce
     .number()
     .int("Daily tag limit must be a whole number")
-    .min(1, "Daily tag limit must be at least 1"),
+    .min(1, "Daily tag limit must be at least 1")
+    .refine((val) => Number.isInteger(Number(val)), "Must be a valid integer"),
 });
 
 const updateGlobalTagLimitSchema = z.object({
   limit: z.coerce
     .number()
     .int("Global daily tag limit must be a whole number")
-    .min(1, "Global cap cannot be set below 1"),
+    .min(1, "Global cap cannot be set below 1")
+    .refine((val) => Number.isInteger(Number(val)), "Must be a valid integer"),
 });
+
+// Rate limit helper for admin actions
+async function checkAdminRateLimit(): Promise<void> {
+  const identifier = await getAdminActionIdentifier();
+  const { success } = await adminActionRateLimiter.limit(identifier);
+  if (!success) {
+    throw new Error("Rate limit exceeded. Please try again later.");
+  }
+}
 
 export async function getUsageDashboardData(): Promise<UsageDashboardData> {
   await requireAdmin();
@@ -154,6 +171,7 @@ export async function getUsageDashboardData(): Promise<UsageDashboardData> {
 export async function updatePlanLimits(
   input: z.infer<typeof updatePlanLimitsSchema>,
 ) {
+  await checkAdminRateLimit();
   const { user } = await requireAdmin();
   const validated = updatePlanLimitsSchema.parse(input);
   const supabase = await createServiceRoleClient();
@@ -164,11 +182,14 @@ export async function updatePlanLimits(
     .eq("plan", validated.plan)
     .single();
 
-  const { error } = await (supabase.from("subscription_plans") as any)
-    .update({
-      daily_ai_limit: validated.daily_ai_limit,
-      daily_tag_limit: validated.daily_tag_limit,
-    })
+  const updateData: SubscriptionPlanUpdate = {
+    daily_ai_limit: validated.daily_ai_limit,
+    daily_tag_limit: validated.daily_tag_limit,
+  };
+
+  const { error } = await (supabase
+    .from("subscription_plans") as any)
+    .update(updateData)
     .eq("plan", validated.plan);
 
   if (error) {
@@ -191,6 +212,7 @@ export async function updatePlanLimits(
 export async function updateGlobalTagLimit(
   input: z.infer<typeof updateGlobalTagLimitSchema>,
 ) {
+  await checkAdminRateLimit();
   const { user } = await requireAdmin();
   const validated = updateGlobalTagLimitSchema.parse(input);
   const supabase = await createServiceRoleClient();
@@ -201,14 +223,15 @@ export async function updateGlobalTagLimit(
     .eq("key", GLOBAL_TAG_LIMIT_KEY)
     .maybeSingle();
 
-  const { error } = await (supabase.from("app_settings") as any).upsert(
-    {
-      key: GLOBAL_TAG_LIMIT_KEY,
-      value: String(validated.limit),
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "key" },
-  );
+  const upsertData: AppSettingsInsert = {
+    key: GLOBAL_TAG_LIMIT_KEY,
+    value: String(validated.limit),
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await (supabase
+    .from("app_settings") as any)
+    .upsert(upsertData, { onConflict: "key" });
 
   if (error) {
     throw new Error(`Failed to update global tag limit: ${error.message}`);

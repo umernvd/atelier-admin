@@ -63,7 +63,7 @@ export default async function SetupTestPage() {
               <div className="flex items-center justify-between">
                 <span className="text-ink">SUPABASE_SERVICE_ROLE_KEY:</span>
                 <span className={`px-3 py-1 text-sm font-bold ${
-                  envStatus.hasServiceKey ? 'bg-primary text-ink' : 'bg-ink/20 text-ink'
+                  envStatus.hasServiceKey ? 'bg-primary text-ink' : 'bg-ink text-ink'
                 }`}>
                   {envStatus.hasServiceKey ? 'SET' : 'OPTIONAL'}
                 </span>
@@ -78,12 +78,12 @@ export default async function SetupTestPage() {
             </h2>
             <div className={`p-4 border-3 ${
               connectionStatus.includes('✅') 
-                ? 'border-primary bg-primary/10' 
-                : 'border-secondary bg-secondary/10'
+                ? 'border-primary bg-primary' 
+                : 'border-secondary bg-secondary'
             }`}>
               <div className="font-bold text-ink mb-2">{connectionStatus}</div>
               {errorMessage && (
-                <div className="text-sm text-ink/80 mt-2">
+                <div className="text-sm text-ink mt-2">
                   Error: {errorMessage}
                 </div>
               )}
@@ -91,36 +91,36 @@ export default async function SetupTestPage() {
           </div>
 
           {/* Instructions */}
-          <div className="brutallist-card bg-canvas/50">
+           <div className="brutalist-card bg-canvas">
             <h2 className="text-xl font-bold font-display text-ink mb-4">
               Next Steps
             </h2>
             <div className="space-y-3">
               {!envStatus.hasUrl || !envStatus.hasAnonKey ? (
-                <div className="p-3 border-2 border-secondary bg-secondary/10">
-                  <h3 className="font-bold text-ink mb-1">⚠️ Missing Required Keys</h3>
-                  <p className="text-sm text-ink/80">
-                    1. Copy .env.local to .env: <code className="bg-ink/10 px-2 py-1">cp .env.local .env</code>
-                  </p>
-                  <p className="text-sm text-ink/80 mt-1">
-                    2. Or get your real keys from Supabase dashboard
-                  </p>
-                </div>
+                  <div className="p-3 border-2 border-secondary bg-secondary">
+                    <h3 className="font-bold text-ink mb-1">⚠️ Missing Required Keys</h3>
+                    <p className="text-sm text-ink">
+                      1. Copy .env.local to .env: <code className="bg-ink px-2 py-1">cp .env.local .env</code>
+                    </p>
+                    <p className="text-sm text-ink mt-1">
+                      2. Or get your real keys from Supabase dashboard
+                    </p>
+                  </div>
               ) : null}
               
               {envStatus.hasUrl && envStatus.hasAnonKey && !connectionStatus.includes('✅') ? (
-                <div className="p-3 border-2 border-ink bg-ink/5">
+                <div className="p-3 border-2 border-ink bg-ink">
                   <h3 className="font-bold text-ink mb-1">🔧 Connection Issues</h3>
-                  <p className="text-sm text-ink/80">
+                  <p className="text-sm text-ink">
                     Check that your Supabase project is active and the keys are correct.
                   </p>
                 </div>
               ) : null}
               
               {connectionStatus.includes('✅') ? (
-                <div className="p-3 border-2 border-primary bg-primary/10">
+                <div className="p-3 border-2 border-primary bg-primary">
                   <h3 className="font-bold text-ink mb-1">✅ Ready to Go!</h3>
-                  <p className="text-sm text-ink/80">
+                  <p className="text-sm text-ink">
                     Your setup is complete. Go to <a href="/login" className="text-primary underline">/login</a> to access the admin panel.
                   </p>
                 </div>

@@ -22,7 +22,7 @@ export const BrutalistButton = forwardRef<HTMLButtonElement, BrutalistButtonProp
     ref,
   ) => {
     const baseClasses =
-      "brutalist-press brutalist-button font-display font-bold uppercase tracking-wide transition-all duration-100 disabled:opacity-60 disabled:cursor-not-allowed";
+      "brutalist-press brutalist-button font-display font-bold uppercase tracking-wide transition-all duration-100 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2";
 
     const variantClasses = {
       primary: "",

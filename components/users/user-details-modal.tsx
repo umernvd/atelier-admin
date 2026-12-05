@@ -100,7 +100,7 @@ export default function UserDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="fixed inset-0 bg-ink/50" onClick={onClose} />
+      <div className="fixed inset-0 bg-ink" style={{ opacity: 0.5 }} onClick={onClose} />
 
       <div className="flex min-h-full items-center justify-center p-4">
         <div

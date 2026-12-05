@@ -12,7 +12,7 @@ export default async function UsagePage() {
         <h1 className="text-4xl font-black font-display uppercase tracking-tight text-ink">
           USAGE & LIMITS
         </h1>
-        <p className="mt-1 text-sm font-body font-medium text-ink/80">
+        <p className="mt-1 text-sm font-body font-medium text-ink">
           Monitor today&apos;s AI & tag usage and configure live plan & global caps
         </p>
       </div>

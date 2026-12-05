@@ -14,7 +14,7 @@ export default function LoginPage() {
           <h1 className="font-display font-black text-[2rem] uppercase tracking-widest text-ink">
             ATELIER
           </h1>
-          <p className="mt-1 text-sm font-body text-ink/60 uppercase tracking-wider">
+           <p className="mt-1 text-sm font-body text-ink uppercase tracking-wider">
             Admin Panel
           </p>
         </div>
@@ -24,7 +24,7 @@ export default function LoginPage() {
           <LoginPageContent />
         </Suspense>
 
-        <p className="text-center text-sm text-ink/50 font-body">
+        <p className="text-center text-sm text-ink font-body">
           Internal staff only. Contact your administrator for access.
         </p>
       </div>

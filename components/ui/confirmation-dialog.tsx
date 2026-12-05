@@ -41,13 +41,13 @@ export default function ConfirmationDialog({
       size="sm"
     >
       <div className="space-y-6">
-        <div className="flex items-start gap-4 p-4 border-2 border-ink bg-canvas/50">
+        <div className="flex items-start gap-4 p-4 border-2 border-ink bg-canvas">
           <div className="w-10 h-10 border-3 border-ink flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5 text-ink" />
           </div>
           <div className="flex-1">
             <p className="text-sm font-body text-ink">{message}</p>
-            <p className="text-xs font-body text-ink/60 mt-2">
+            <p className="text-xs font-body text-ink mt-2">
               This action will be recorded in the audit log
             </p>
             {confirmVariant === "destructive" && (

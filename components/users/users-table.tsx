@@ -64,7 +64,7 @@ interface UserWithStats {
     display_name: string;
     daily_ai_limit: number;
     daily_tag_limit: number;
-  };
+  } | null;
 }
 
 interface UsersTableProps {
@@ -220,7 +220,7 @@ export default function UsersTable({
             {users.map((user) => (
               <tr
                 key={user.id}
-                className="align-middle border-b border-ink hover:bg-primary/10 transition-colors"
+                className="align-middle border-b border-ink hover:bg-primary transition-colors"
               >
                 <td className="py-4 px-6">
                   <div className="flex items-center">

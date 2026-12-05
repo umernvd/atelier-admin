@@ -211,6 +211,31 @@
   }
 }
 
+/* ─── Global SVG fix for Lucide icons ─── */
+
+svg {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+
+/* ─── Brutalist Skeleton ─── */
+
+@layer components {
+  .brutalist-skeleton {
+    background: var(--color-canvas);
+    border: var(--border-width) solid var(--color-ink);
+    box-shadow: var(--shadow-offset) var(--shadow-offset) 0 0 var(--color-ink);
+    border-radius: 0;
+    animation: brutalist-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes brutalist-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+}
+
 /* ─── Custom scrollbar ───────────────────────────────────────── */
 
 ::-webkit-scrollbar {

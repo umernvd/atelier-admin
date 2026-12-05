@@ -1,5 +1,3 @@
-"use client";
-
 import { Users, Crown, CreditCard, BarChart3 } from "lucide-react";
 
 interface UsersStatsProps {
@@ -40,7 +38,7 @@ export default function UsersStats({ stats }: UsersStatsProps) {
     {
       title: "Showing",
       value: `${stats.showing} of ${stats.total}`,
-      icon: null,
+      icon: BarChart3,
       color: "bg-primary",
       description: `Page ${stats.currentPage}/${stats.totalPages}`,
     },

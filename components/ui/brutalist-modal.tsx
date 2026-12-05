@@ -88,7 +88,8 @@ export function BrutalistModal({
     <Fragment>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-ink/50 z-50"
+        className="fixed inset-0 bg-ink z-50"
+        style={{ opacity: 0.5 }}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -108,16 +109,16 @@ export function BrutalistModal({
             <div className="flex-1">
               <h2 className="text-xl font-black font-display text-ink">{title}</h2>
               {description && (
-                <p className="text-sm text-ink/60 mt-1 font-body">{description}</p>
+                <p className="text-sm text-ink mt-1 font-body">{description}</p>
               )}
             </div>
             {showCloseButton && (
-              <button
-                onClick={onClose}
-                type="button"
-                className="w-10 h-10 border-3 border-ink bg-canvas flex items-center justify-center hover:bg-ink/5 transition-colors brutalist-press"
-                aria-label="Close modal"
-              >
+                <button
+                  onClick={onClose}
+                  type="button"
+                  className="w-10 h-10 border-3 border-ink bg-canvas flex items-center justify-center hover:bg-primary transition-colors brutalist-press"
+                  aria-label="Close modal"
+                >
                 <X className="w-5 h-5 text-ink" />
               </button>
             )}
@@ -174,7 +175,7 @@ export function BrutalistConfirmDialog({
       size="sm"
     >
       <div className="space-y-6">
-        <div className="p-4 border-2 border-ink bg-canvas/50">
+        <div className="p-4 border-2 border-ink bg-canvas">
           <p className="text-sm font-body text-ink">{message}</p>
         </div>
         <div className="flex items-center justify-end space-x-3 border-t-3 border-ink pt-6">

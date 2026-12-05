@@ -4,6 +4,8 @@ import UsersSearch from '@/components/users/users-search'
 import UsersStats from '@/components/users/users-stats'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 
+export const dynamic = "force-dynamic";
+
 interface UsersPageProps {
   // In Next.js 15, searchParams is a Promise
   searchParams: Promise<{ search?: string; page?: string }>
@@ -54,7 +56,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
         <h1 className="text-4xl font-black font-display uppercase tracking-tight text-ink">
           USERS
         </h1>
-        <p className="mt-1 text-sm font-body font-medium text-ink/80">
+        <p className="mt-1 text-sm font-body font-medium text-ink">
           Manage user accounts, subscriptions, and permissions
         </p>
       </div>
@@ -76,14 +78,14 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
       </div>
 
       {/* Guidelines */}
-      <div className="brutalist-card bg-canvas/50">
+      <div className="brutalist-card bg-canvas">
         <h3 className="text-base font-bold font-display text-ink mb-4 uppercase">
           Admin Guidelines
         </h3>
-        <ul className="space-y-3 text-sm font-body text-ink/80">
+        <ul className="space-y-3 text-sm font-body text-ink">
           {[
             { color: 'bg-primary', text: 'Use search to find users by email address' },
-            { color: 'bg-primary', text: 'Click View to see detailed usage statistics and closet items' },
+            { color: 'bg-primary', text: 'Click View to see detailed usage statistics' },
             { color: 'bg-secondary', text: 'Admin status changes are logged in the audit trail' },
             { color: 'bg-secondary', text: 'You cannot remove your own admin status — another admin must do this' },
             { color: 'bg-ink', text: 'All mutations go through the service-role client — no key in the browser' },

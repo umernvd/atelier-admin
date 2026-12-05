@@ -42,7 +42,7 @@ export default function UsersSearch({ initialSearch = "" }: UsersSearchProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search users by email..."
-            className="w-full pl-12 pr-12 py-3 border-3 border-ink bg-canvas text-ink font-body placeholder:text-ink/40 focus:outline-none focus-ring-3 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas brutalist-shadow"
+             className="w-full pl-12 pr-12 py-3 border-3 border-ink bg-canvas text-ink font-body placeholder:text-ink focus:outline-none focus-ring-3 focus:ring-primary focus:ring-offset-2 focus:ring-offset-canvas brutalist-shadow"
           />
           {search && (
             <button

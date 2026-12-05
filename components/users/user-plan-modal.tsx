@@ -65,7 +65,7 @@ export default function UserPlanModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
-      <div className="fixed inset-0 bg-ink/50" onClick={onClose} />
+      <div className="fixed inset-0 bg-ink" style={{ opacity: 0.5 }} onClick={onClose} />
 
       <div className="flex min-h-full items-center justify-center p-4">
         <div
@@ -80,10 +80,10 @@ export default function UserPlanModal({
                 </h3>
                 <p className="text-sm text-ink mt-1">{user.email}</p>
               </div>
-              <button
-                onClick={onClose}
-                className="w-10 h-10 border-3 border-ink bg-canvas flex items-center justify-center hover:bg-ink transition-colors brutalist-press"
-              >
+                <button
+                  onClick={onClose}
+                  className="w-10 h-10 border-3 border-ink bg-canvas flex items-center justify-center hover:bg-primary transition-colors brutalist-press"
+                >
                 <X className="w-5 h-5 text-ink" />
               </button>
             </div>

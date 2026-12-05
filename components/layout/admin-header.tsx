@@ -38,7 +38,7 @@ export default function AdminHeader({ user, profile }: AdminHeaderProps) {
             <p className="text-sm font-bold font-display text-ink leading-none">
               {user.email}
             </p>
-            <p className="text-xs text-ink/50 font-body mt-0.5">
+            <p className="text-xs font-body text-ink mt-0.5">
               {profile.is_admin ? "Administrator" : "Staff"}
             </p>
           </div>

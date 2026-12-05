@@ -44,7 +44,7 @@ function NavItem({
         border-3 transition-all duration-100
         ${isActive
           ? 'border-ink bg-primary text-ink shadow-[4px_4px_0_0_#000]'
-          : 'border-ink bg-canvas text-ink hover:bg-ink/5 hover:text-ink hover:shadow-[4px_4px_0_0_#000]'
+          : 'border-ink bg-canvas text-ink hover:bg-primary hover:text-ink hover:shadow-[4px_4px_0_0_#000]'
         }`}
     >
       <Icon className="w-5 h-5 shrink-0" />
@@ -68,7 +68,7 @@ export default function AdminSidebar() {
         <span className="font-display font-black text-xl uppercase tracking-widest text-ink">
           ATELIER
         </span>
-        <span className="ml-2 text-xs font-display font-bold text-ink/40 uppercase tracking-widest mt-0.5">
+         <span className="ml-2 text-xs font-display font-bold text-ink uppercase tracking-widest mt-0.5">
           Admin
         </span>
       </div>
@@ -108,7 +108,8 @@ export default function AdminSidebar() {
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-ink/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-ink lg:hidden"
+          style={{ opacity: 0.6 }}
           onClick={() => setSidebarOpen(false)}
         />
       )}

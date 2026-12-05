@@ -35,9 +35,9 @@ export function BrutalistTable<T>({
   if (data.length === 0) {
     return (
       <div className="p-12 text-center">
-        {emptyIcon && (
-          <div className="w-12 h-12 mx-auto text-ink/30 mb-4">{emptyIcon}</div>
-        )}
+         {emptyIcon && (
+           <div className="w-12 h-12 mx-auto text-ink mb-4">{emptyIcon}</div>
+         )}
         <h3 className="text-lg font-bold font-display text-ink mb-2">{emptyMessage}</h3>
       </div>
     );
@@ -60,11 +60,11 @@ export function BrutalistTable<T>({
         </thead>
         <tbody>
           {data.map((row, index) => (
-            <tr
-              key={keyExtractor(row)}
-              className={`border-b border-ink/10 hover:bg-ink/5 transition-colors ${rowClassName?.(row, index) || ""} ${onRowClick ? "cursor-pointer" : ""}`}
-              onClick={() => onRowClick?.(row)}
-            >
+             <tr
+               key={keyExtractor(row)}
+               className={`border-b border-ink hover:bg-primary transition-colors ${rowClassName?.(row, index) || ""} ${onRowClick ? "cursor-pointer" : ""}`}
+               onClick={() => onRowClick?.(row)}
+             >
               {columns.map((column) => (
                 <td key={column.key} className={`py-4 px-6 ${column.className || ""}`}>
                   {column.render ? column.render(row, index) : String(row[column.key as keyof T] ?? "")}

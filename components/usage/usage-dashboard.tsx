@@ -138,7 +138,7 @@ export default function UsageDashboard({ initialData }: UsageDashboardProps) {
           <h1 className="text-[2rem] font-black font-display uppercase tracking-tight text-ink">
             USAGE & LIMITS
           </h1>
-          <p className="mt-1 text-sm font-body font-medium text-ink/80">
+          <p className="mt-1 text-sm font-body font-medium text-ink">
             Monitor today&apos;s AI & tag usage ({today} UTC) and configure
             live plan & global caps
           </p>
@@ -435,7 +435,7 @@ export default function UsageDashboard({ initialData }: UsageDashboardProps) {
         </div>
 
         {topTagUsers.length === 0 ? (
-          <div className="p-12 border-dashed border-[3px] border-ink/30 text-center">
+          <div className="p-12 border-dashed border-[3px] border-ink text-center">
             <Users className="w-12 h-12 mx-auto text-ink mb-4" />
             <h3 className="text-lg font-bold font-display text-ink mb-2">
               No tag usage recorded yet today

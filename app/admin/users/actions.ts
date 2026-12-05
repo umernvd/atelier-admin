@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -6,8 +5,19 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth.server";
 import type { Database } from "@/lib/database.types";
+import { adminActionRateLimiter, getAdminActionIdentifier } from "@/lib/rate-limit";
 
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 type ProfileUpdate = Database["public"]["Tables"]["profiles"]["Update"];
+type SubscriptionPlanRow = Database["public"]["Tables"]["subscription_plans"]["Row"];
+type AiUsageRow = Database["public"]["Tables"]["ai_usage"]["Row"];
+type AiTagUsageRow = Database["public"]["Tables"]["ai_tag_usage"]["Row"];
+
+interface UserWithStats extends ProfileRow {
+  ai_usage_total: number;
+  tag_usage_total: number;
+  subscription_plans: Pick<SubscriptionPlanRow, "display_name" | "daily_ai_limit" | "daily_tag_limit"> | null;
+}
 
 // Validation schemas
 const updatePlanSchema = z.object({
@@ -26,6 +36,15 @@ const searchUsersSchema = z.object({
   page: z.number().min(1).default(1),
   pageSize: z.number().min(1).max(100).default(25),
 });
+
+// Rate limit helper for admin actions
+async function checkAdminRateLimit(): Promise<void> {
+  const identifier = await getAdminActionIdentifier();
+  const { success } = await adminActionRateLimiter.limit(identifier);
+  if (!success) {
+    throw new Error("Rate limit exceeded. Please try again later.");
+  }
+}
 
 // Get users with pagination and search
 export async function getUsers({
@@ -55,7 +74,6 @@ export async function getUsers({
   const { data: users, error, count } = await query.range(from, to);
 
   if (error) {
-    console.error("Error fetching users:", error);
     throw new Error("Failed to fetch users");
   }
 
@@ -71,26 +89,25 @@ export async function getUsers({
 
   // Get additional data for each user
   const usersWithStats = await Promise.all(
-    users.map(async (user: any) => {
+    (users as ProfileRow[]).map(async (user) => {
       const [aiUsage, tagUsage, subscriptionPlan] =
         await Promise.all([
-          supabase.from("ai_usage").select("used").eq("user_id", user.id),
-          supabase.from("ai_tag_usage").select("used").eq("user_id", user.id),
-          supabase
-            .from("subscription_plans")
+          (supabase.from("ai_usage") as any).select("used").eq("user_id", user.id),
+          (supabase.from("ai_tag_usage") as any).select("used").eq("user_id", user.id),
+          (supabase.from("subscription_plans") as any)
             .select("display_name, daily_ai_limit, daily_tag_limit")
             .eq("plan", user.plan)
             .single(),
         ]);
 
       const aiUsageTotal =
-        (aiUsage.data as any[])?.reduce(
-          (sum: number, usage: any) => sum + (usage.used || 0),
+        (aiUsage.data as AiUsageRow[])?.reduce(
+          (sum, usage) => sum + (usage.used || 0),
           0,
         ) || 0;
       const tagUsageTotal =
-        (tagUsage.data as any[])?.reduce(
-          (sum: number, usage: any) => sum + (usage.used || 0),
+        (tagUsage.data as AiTagUsageRow[])?.reduce(
+          (sum, usage) => sum + (usage.used || 0),
           0,
         ) || 0;
 
@@ -98,7 +115,13 @@ export async function getUsers({
         ...user,
         ai_usage_total: aiUsageTotal,
         tag_usage_total: tagUsageTotal,
-        subscription_plans: subscriptionPlan.data || null,
+        subscription_plans: subscriptionPlan.data
+          ? {
+              display_name: subscriptionPlan.data.display_name,
+              daily_ai_limit: subscriptionPlan.data.daily_ai_limit,
+              daily_tag_limit: subscriptionPlan.data.daily_tag_limit,
+            }
+          : null,
       };
     }),
   );
@@ -115,6 +138,7 @@ export async function getUsers({
 // Update user plan
 export async function updateUserPlan(data: z.infer<typeof updatePlanSchema>) {
   try {
+    await checkAdminRateLimit();
     const validatedData = updatePlanSchema.parse(data);
     const currentUser = await getCurrentUser();
 
@@ -124,14 +148,15 @@ export async function updateUserPlan(data: z.infer<typeof updatePlanSchema>) {
 
     const supabase = await createServiceRoleClient();
 
-    const { error } = await supabase
-      .from("profiles")
-      // @ts-ignore - Supabase JS client type inference issue with table-specific update types
-      .update({
-        plan: validatedData.plan,
-        plan_expires_at: validatedData.planExpiresAt,
-        updated_at: new Date().toISOString(),
-      })
+    const updateData: ProfileUpdate = {
+      plan: validatedData.plan,
+      plan_expires_at: validatedData.planExpiresAt,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await (supabase
+      .from("profiles") as any)
+      .update(updateData)
       .eq("id", validatedData.userId);
 
     if (error) {
@@ -142,7 +167,9 @@ export async function updateUserPlan(data: z.infer<typeof updatePlanSchema>) {
 
     return { success: true };
   } catch (error) {
-    console.error("Error updating user plan:", error);
+    if (error instanceof Error && error.message.includes("Rate limit")) {
+      throw error;
+    }
     throw new Error("Failed to update user plan");
   }
 }
@@ -150,6 +177,7 @@ export async function updateUserPlan(data: z.infer<typeof updatePlanSchema>) {
 // Toggle admin status
 export async function toggleUserAdmin(data: z.infer<typeof toggleAdminSchema>) {
   try {
+    await checkAdminRateLimit();
     const validatedData = toggleAdminSchema.parse(data);
     const currentUser = await getCurrentUser();
 
@@ -169,13 +197,14 @@ export async function toggleUserAdmin(data: z.infer<typeof toggleAdminSchema>) {
 
     const supabase = await createServiceRoleClient();
 
-    const { error } = await supabase
-      .from("profiles")
-      // @ts-ignore - Supabase JS client type inference issue with table-specific update types
-      .update({
-        is_admin: validatedData.isAdmin,
-        updated_at: new Date().toISOString(),
-      })
+    const updateData: ProfileUpdate = {
+      is_admin: validatedData.isAdmin,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await (supabase
+      .from("profiles") as any)
+      .update(updateData)
       .eq("id", validatedData.userId);
 
     if (error) {
@@ -186,7 +215,9 @@ export async function toggleUserAdmin(data: z.infer<typeof toggleAdminSchema>) {
 
     return { success: true };
   } catch (error) {
-    console.error("Error toggling admin status:", error);
+    if (error instanceof Error && error.message.includes("Rate limit")) {
+      throw error;
+    }
     if (error instanceof Error) {
       throw error;
     }
@@ -218,8 +249,7 @@ export async function getUserUsageDetails(userId: string) {
       aiUsage: aiUsage.data || [],
       tagUsage: tagUsage.data || [],
     };
-  } catch (error) {
-    console.error("Error fetching user usage details:", error);
+  } catch {
     throw new Error("Failed to fetch user usage details");
   }
 }
@@ -240,8 +270,7 @@ export async function searchUsersByEmail(search: string) {
     }
 
     return data || [];
-  } catch (error) {
-    console.error("Error searching users:", error);
+  } catch {
     return [];
   }
 }
