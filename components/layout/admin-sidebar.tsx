@@ -58,7 +58,7 @@ export default function AdminSidebar() {
   const SidebarContent = () => (
     <div className="flex h-full flex-col bg-canvas border-r-3 border-ink">
       {/* Brand */}
-      <div className="flex items-center px-6 h-[70px] border-b-3 border-ink shrink-0">
+      <div className="flex items-center px-6 h-17.5 border-b-3 border-ink shrink-0">
         <span className="font-display font-black text-xl uppercase tracking-widest text-ink">
           ATELIER
         </span>
@@ -133,7 +133,7 @@ export default function AdminSidebar() {
       </div>
 
       {/* Mobile top bar (menu trigger) */}
-      <div className="sticky top-0 z-40 flex items-center h-[70px] gap-4 bg-canvas border-b-3 border-ink px-4 lg:hidden">
+      <div className="sticky top-0 z-40 flex items-center h-17.5 gap-4 bg-canvas border-b-3 border-ink px-4 lg:hidden">
         <BrutalistButton
           variant="ghost"
           size="sm"

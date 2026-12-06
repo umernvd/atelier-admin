@@ -3,10 +3,8 @@ import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import {
   Users,
-  CreditCard,
   BarChart3,
   ArrowRight,
-  Crown,
   TrendingUp,
 } from "lucide-react";
 
@@ -66,7 +64,7 @@ export default async function AdminDashboard() {
     {
       name: "Active Subscriptions",
       value: activeSubscriptions.count?.toLocaleString() ?? "0",
-      icon: CreditCard,
+      icon: Users,
       accent: "bg-secondary",
       href: "/admin/users",
     },
@@ -91,18 +89,6 @@ export default async function AdminDashboard() {
       href: "/admin/usage",
       description: "AI and tag usage analytics",
       icon: TrendingUp,
-    },
-    {
-      label: "Manage Plans",
-      href: "/admin/plans",
-      description: "Configure subscription plans",
-      icon: CreditCard,
-    },
-    {
-      label: "Pro Codes",
-      href: "/admin/pro-codes",
-      description: "Generate and track promo codes",
-      icon: Crown,
     },
   ];
 
