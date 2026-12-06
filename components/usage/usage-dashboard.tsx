@@ -132,19 +132,6 @@ export default function UsageDashboard({ initialData }: UsageDashboardProps) {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-        <div>
-          <h1 className="text-[2rem] font-black font-display uppercase tracking-tight text-ink">
-            USAGE & LIMITS
-          </h1>
-          <p className="mt-1 text-sm font-body font-medium text-ink">
-            Monitor today&apos;s AI & tag usage ({today} UTC) and configure
-            live plan & global caps
-          </p>
-        </div>
-      </div>
-
       {/* 80% Cap Warning Banner */}
       {exceedsWarningThreshold && (
         <div
