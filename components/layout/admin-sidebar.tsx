@@ -6,10 +6,7 @@ import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
   Users,
-  CreditCard,
-  Tag,
   BarChart3,
-  Receipt,
   LogOut,
   Menu,
   X,
@@ -20,10 +17,7 @@ import { BrutalistButton } from '@/components/ui/brutalist-button'
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Users', href: '/admin/users', icon: Users },
-  { name: 'Plans', href: '/admin/plans', icon: CreditCard },
-  { name: 'Pro Codes', href: '/admin/pro-codes', icon: Tag },
   { name: 'Usage', href: '/admin/usage', icon: BarChart3 },
-  { name: 'Stripe', href: '/admin/stripe', icon: Receipt },
 ]
 
 function NavItem({
